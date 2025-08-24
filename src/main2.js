@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Terrain } from 'three.terrain.js/build/THREE.Terrain.Module.mjs';
 import './components/Lighting.js';
 import { createCube, loadAircraftModel } from './components/LoadAssets.js';
-import { createTerrain, updateTerrain, createTerrain2 } from "./components/MyTerrain.js";
+import { createTerrain, updateTerrain } from "./components/MyTerrain.js";
 import { setupLight } from './components/Lighting.js';
 import { gameLoop } from "./components/GameLoop.js";
 import { RungeKutte4 } from "./system/Solvers.js";
@@ -123,7 +123,7 @@ function animate() {
         camera.lookAt(aircraft.position);
     }
 
-    updateTerrain(scene, camera, aircraft); // Update the terrain based on camera position
+    updateTerrain(scene, aircraft); // Update the terrain based on camera position
     renderer.render(scene, camera);
 }
 

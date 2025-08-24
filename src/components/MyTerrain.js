@@ -17,8 +17,8 @@ let adjacentChunk = null;
 export function createTerrain() {
 
     const terrainGeo = new THREE.PlaneGeometry(chunkSize, chunkSize, 100, 100); // width, height, widthSegments, heightSegments
-    const noise2D = createNoise2D();
     const positions = terrainGeo.attributes.position;
+
     /**
      * Noise generation for terrain
      */
@@ -35,6 +35,9 @@ export function createTerrain() {
     const terrain = new THREE.Mesh(terrainGeo, mat); 
     terrain.rotateX(-Math.PI / 2);  // Rotate flat to horizontal
 
+    terrainGeo.center(); // Center the geometry
+    terrainGeo.translate(0, chunkSize/2 , 0); 
+
     const box = new THREE.Box3().setFromObject(terrain); 
     const size = new THREE.Vector3();
     box.getSize(size);
@@ -42,35 +45,11 @@ export function createTerrain() {
     console.log("Width:", size.x);
     console.log("Height:", size.y);
     console.log("Depth:", size.z);
-    // console.log("Min corner:", box.min); // {x, y, z} lower boundary
-    // console.log("Max corner:", box.max); // {x, y, z} upper boundary
-
     return terrain;
 }
 
 
-function generateChunk(x, z) {
-  const geometry = new THREE.PlaneGeometry(chunkSize, chunkSize, 64, 64);
-  geometry.rotateX(-Math.PI / 2);
-
-  const positions = geometry.attributes.position;
-  for (let i = 0; i < positions.count; i++) {
-    const px = positions.getX(i) + x * chunkSize;
-    const pz = positions.getZ(i) + z * chunkSize;
-    const height = noise2D(px * 0.01, pz * 0.01) * 10; // Simplex/Perlin
-    positions.setY(i, height);
-  }
-  positions.needsUpdate = true;
-
-  const mesh = new THREE.Mesh(
-    geometry,
-    new THREE.MeshStandardMaterial({ color: 0x228822, flatShading: true })
-  );
-  mesh.position.set(x * chunkSize, 0, z * chunkSize);
-  return mesh;
-}
-
-export function updateTerrain(scene, camera, object) {
+export function updateTerrain(scene, object) {
   const cx = Math.sign(object.position.x) * Math.floor(Math.abs(object.position.x) / chunkSize); // C
   const cz = Math.sign(object.position.z) * Math.floor(Math.abs(object.position.z) / chunkSize);
 
@@ -82,7 +61,7 @@ export function updateTerrain(scene, camera, object) {
         adjacentChunk = currentChunk;
         currentChunk = key;
         const chunk = createTerrain(); // Use the createTerrain function  
-        chunk.position.set(x * chunkSize, 0, z * chunkSize - chunkSize/2); // TODO: Signs are not correct
+        chunk.position.set(x * chunkSize, 0, z * chunkSize);
         chunks.set(key, chunk);
         scene.add(chunk);
 
@@ -130,37 +109,4 @@ function disposeTile(tile) {
   });
 }
 
-export function createTerrain2() {
-    // Generate a terrain
-    var xS = 63, yS = 63;
-    terrainScene = THREE.Terrain({
-        easing: THREE.Terrain.Linear,
-        frequency: 2.5,
-        heightmap: THREE.Terrain.DiamondSquare,
-        material: new THREE.MeshBasicMaterial({color: 0x5566aa}),
-        maxHeight: 100,
-        minHeight: -100,
-        steps: 1,
-        xSegments: xS,
-        xSize: 1024,
-        ySegments: yS,
-        ySize: 1024,
-    });
-    // Assuming you already have your global scene, add the terrain to it
-
-    // Optional:
-    // Get the geometry of the terrain across which you want to scatter meshes
-    var geo = terrainScene.children[0].geometry;
-    // Add randomly distributed foliage
-    decoScene = THREE.Terrain.ScatterMeshes(geo, {
-        mesh: new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 12, 6)),
-        w: xS,
-        h: yS,
-        spread: 0.02,
-        randomness: Math.random,
-    });
-    terrainScene.add(decoScene);
-
-    return terrainScene;
-}
 
